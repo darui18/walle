@@ -12,6 +12,8 @@
 #ifndef QUEUE_HPP
 #define QUEUE_HPP
 
+#include <cstddef>
+
 
 /* Uncomment next line to allow size of queue to be dynamically increased */
 //#define DYNAMIC_SIZE
@@ -23,15 +25,20 @@ class Queue {
 
 public:
 	// Default Constructor
-	Queue(int max = 50, T *buffer = NULL) {
+	Queue(int max = 50, T *buffer = nullptr) {
 		qFront = 0;
 		qBack = 0;
 		qSize = 0;
 		maxSize = max;
 
 		// Allocate data for the queue
-		if (buffer == NULL) qData = new T[max];
-		else qData = buffer;
+		if (buffer == nullptr) {
+			qData = new T[max];
+			ownsData = true;
+		} else {
+			qData = buffer;
+			ownsData = false;
+		}
 
 		// If allocation has failed, set a warning flag
 		if (qData == nullptr) warning = true;
@@ -40,7 +47,7 @@ public:
 
 	// Default destructor
 	~Queue() {
-		delete[] qData;
+		if (ownsData) delete[] qData;
 	};
 
 	// Manipulation Functions
@@ -62,6 +69,7 @@ public:
 private:
 	int qFront, qBack, qSize, maxSize;
 	bool warning;
+	bool ownsData;
 	T *qData;
 };
 
